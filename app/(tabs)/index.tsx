@@ -1,56 +1,64 @@
+import getPokemons from '@/services/pokemonService';
 import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { useEffect, useState } from 'react';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 
-import { HelloWave } from '@/components/HelloWave';
 import ParallaxScrollView from '@/components/ParallaxScrollView';
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
 
 export default function HomeScreen() {
+  const [pokemons, setPokemons] = useState<{ name: string; url: string }[]>([]);
+
+  useEffect(() => {
+    getPokemons().then(fetchedPokemons => {
+      setPokemons(fetchedPokemons);
+      // console.log('Pokemons fetched:', fetchedPokemons.map(pokemon => pokemon.name).join(', '));
+    });
+  }, []);
+
+  // Función para extraer el ID del pokémon de la URL
+  const getPokemonId = (url: string) => {
+    const parts = url.split('/');
+    return parts[parts.length - 2]; // El ID está en la penúltima posición
+  };
+
+  // Función para generar la URL de la imagen
+  const getPokemonImageUrl = (url: string) => {
+    const id = getPokemonId(url);
+    return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`;
+  };
+
+  
   return (
     <ParallaxScrollView
       headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
       headerImage={
         <Image
-          source={require('@/assets/images/partial-react-logo.png')}
+          source={require('@/assets/images/cristiano-ronaldo.jpg')}
           style={styles.reactLogo}
         />
       }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
+
+      <View style={styles.container}>
+        <Text style={styles.title}>Pokémons:</Text>
+        <FlatList
+          data={pokemons}
+          keyExtractor={(item, index) => `${item.name}-${index}`}
+          renderItem={({ item, index }) => (
+            <View style={styles.pokemonCard}>
+              <Text style={styles.pokemonNumber}>#{index + 1}</Text>
+              <Image
+                source={{ uri: getPokemonImageUrl(item.url) }}
+                style={styles.pokemonImage}
+              />
+              <Text style={styles.pokemonName}>
+                {item.name.charAt(0).toUpperCase() + item.name.slice(1)}
+              </Text>
+            </View>
+          )}
+          showsVerticalScrollIndicator={false}
+        />
+      </View>
+
     </ParallaxScrollView>
   );
 }
@@ -66,10 +74,47 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   reactLogo: {
-    height: 178,
-    width: 290,
+    height: 300,
+    width: '100%',
     bottom: 0,
     left: 0,
     position: 'absolute',
+  },
+  container: {
+    padding: 16,
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    marginBottom: 16,
+    textAlign: 'center',
+  },
+  pokemonCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#f0f0f0',
+    padding: 12,
+    marginVertical: 4,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#ddd',
+  },
+  pokemonNumber: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#666',
+    marginRight: 5,
+    minWidth: 30,
+  },
+  pokemonName: {
+    fontSize: 12,
+    fontWeight: '500',
+    color: '#333',
+    flex: 1,
+  },
+  pokemonImage: {
+    minWidth: 50,
+    minHeight: 50,
+    marginRight: 12,
   },
 });
